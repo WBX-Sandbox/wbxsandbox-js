@@ -4,6 +4,20 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses
 [semantic versioning](https://semver.org) (while 0.x, minor releases may break compatibility).
 
+## [0.4.0] – 2026-11-29
+
+### Added
+
+- **Schedules & webhooks:** `wbx.triggers.create({ name, schedule: "0 7 * * 1-5", timezone: "Europe/Prague",
+  webhook: true, maxCost: "0.20", job: { command: "python report.py" } })` saves a job that runs by itself
+  on a schedule (cron with a time zone), when its webhook URL is called, or both. With
+  `sandbox: { name: "my-agent", command }` the command runs in that named sandbox instead (woken up with
+  its files and memory). `trigger.webhookUrl` and `trigger.signingSecret` are shown only once.
+  `wbx.triggers.list()`, `get(id)`, `limits()`; `trigger.update()`, `pause()`, `resume()`, `run()`,
+  `runs()`, `rotateSecret()`, `delete()`. `signWebhook(secret, body)` returns the `X-WBX-Signature`
+  value for callers of a signed webhook. Paid plans (`FeatureDisabledError` otherwise).
+- Types `TriggerInfo`, `TriggerRunInfo`, `TriggerCreateParams`, `TriggerUpdateParams`.
+
 ## [0.3.0] – 2026-11-26
 
 ### Added

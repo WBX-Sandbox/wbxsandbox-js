@@ -33,6 +33,7 @@ await sandbox.kill();
 | **Published apps** | Put an app from a sandbox at a permanent public address without a token, or on your own domain with automatic HTTPS; the sandbox sleeps without visitors and wakes on the next visit (paid plans) | [Published apps](https://sandbox.wbx.cz/docs/sandboxes/apps) |
 | **Background jobs** | Fire and forget, server-side waiting, log digests for LLMs, SHA-256-checked result files, signed execution receipts, WebAssembly jobs | [Jobs](https://sandbox.wbx.cz/docs/jobs) |
 | **Batches** | Many jobs in one call with a concurrency and total price limit, dependencies and files passed between jobs | [Batches](https://sandbox.wbx.cz/docs/jobs/batches) |
+| **Schedules & webhooks** | A job – or a command in a named sandbox – that runs by itself on a cron schedule with a time zone, when its webhook URL is called, or both; price limits per run and per day (paid plans) | [Schedules & webhooks](https://sandbox.wbx.cz/docs/jobs/schedules) |
 | **Metrics** | CPU, memory, network and disk measured by the host every 10 s – history and a live stream | [Metrics](https://sandbox.wbx.cz/docs/sandboxes/metrics) |
 | **Desktop & Computer Use** | Screenshots, mouse and keyboard on a Linux desktop; on paid plans or after topping up at least US$15 | [Desktop](https://sandbox.wbx.cz/docs/sandboxes/desktop) |
 | **Account** | Templates, enabled features, budgets, compute classes, webhook secret and verification | [Budgets](https://sandbox.wbx.cz/docs/jobs/budget) · [Webhooks](https://sandbox.wbx.cz/docs/jobs/webhooks) |
@@ -57,6 +58,7 @@ and an API key that never shows up in logs.
 - [Background processes](#background-processes)
 - [Background jobs](#background-jobs)
 - [Batches](#batches)
+- [Schedules and webhooks](#schedules-and-webhooks) (feature `triggers`)
 - [Metrics](#metrics) (feature `metrics_history`)
 - [Desktop control](#desktop-control) (feature `desktop`)
 - [Account: templates, budget, compute classes, webhooks](#account)
@@ -378,6 +380,42 @@ report.jobs[0].cpu_ms;                // per job: cpu_ms, peak_memory_mb (nullab
 await batch.reportCsv();
 await batch.cancel();
 ```
+
+## Schedules and webhooks
+
+Save a job that runs by itself – on a schedule (cron with a time zone), when its secret webhook
+URL is called, or both. Each run is a normal background job with its log, result files and cost;
+`maxCost` (the limit of one run) is required. With `sandbox` the command runs in a named sandbox
+instead, which is woken up with its files and memory – an agent keeps its state between runs.
+Paid plans (`FeatureDisabledError` otherwise); your plan limits the number of triggers and how
+often a schedule may run.
+
+```ts
+import { signWebhook } from "wbxsandbox";
+
+const t = await wbx.triggers.create({
+  name: "Morning report",
+  schedule: "0 7 * * 1-5", timezone: "Europe/Prague",   // weekdays 7:00
+  webhook: true, signed: true,                          // also on POST to t.webhookUrl
+  maxCost: "0.20", maxCostPerDay: "2",
+  job: { command: "python report.py", saveArtifacts: true, env: { API_TOKEN: process.env.API_TOKEN! } },
+});
+console.log(t.nextRuns[0], t.webhookUrl, t.signingSecret); // the URL and secret are shown only now
+
+// a caller of the signed webhook
+const body = JSON.stringify({ event: "push" });
+await fetch(t.webhookUrl!, { method: "POST", body, headers: { "X-WBX-Signature": await signWebhook(t.signingSecret!, body) } });
+
+const run = await t.run();                 // one run now → run.job_id
+for (const r of await t.runs()) console.log(r.event, r.status, r.job_id, r.cost?.amount);
+await t.pause(); await t.resume(); await t.delete();
+```
+
+The run gets `WBX_TRIGGER_ID`, `WBX_TRIGGER_EVENT` (`schedule`, `webhook`, `manual`) and
+`WBX_SCHEDULED_AT`; a webhook's body is in `input/webhook.body` and its headers in
+`input/webhook.json` – never in the command. Treat webhook data as untrusted input.
+
+Details: https://sandbox.wbx.cz/docs/jobs/schedules
 
 ## Metrics
 

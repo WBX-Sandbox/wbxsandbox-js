@@ -60,7 +60,7 @@ export type Query = Record<string, string | number | boolean | undefined>;
 
 /** @internal */
 export interface RequestSpec {
-  method: "GET" | "HEAD" | "POST" | "PUT" | "DELETE";
+  method: "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE";
   path: string;
   query?: Query | undefined;
   /** JSON body (serialized with JSON.stringify). */

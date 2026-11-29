@@ -124,6 +124,61 @@ export interface AppInfo {
   created_at?: string;
 }
 
+/** One run of a trigger (`/v1/triggers/{id}/runs`). */
+export interface TriggerRunInfo {
+  id: string;
+  /** What started it. */
+  event: "schedule" | "webhook" | "manual";
+  status: "running" | "completed" | "failed" | "cancelled" | "skipped" | "rejected";
+  at: string;
+  scheduled_at?: string;
+  /** Scheduled times missed during an outage (not caught up). */
+  missed?: number;
+  job_id?: string;
+  sandbox_id?: string;
+  exit_code?: number;
+  error?: string;
+  cost?: { amount: string; micros: number; currency: string };
+  max_cost?: { amount: string; micros: number; currency: string };
+  finished_at?: string;
+  /** End of the output (commands in a named sandbox). */
+  output?: string;
+}
+
+/** A trigger – schedule and/or webhook (`/v1/triggers`). */
+export interface TriggerInfo {
+  id: string;
+  name: string;
+  target: "job" | "sandbox";
+  /** The stored job (REST fields, without env values). */
+  job?: Record<string, unknown>;
+  env_keys?: string[];
+  sandbox?: { name: string; template?: string; command: string; cwd?: string; timeout_s?: number };
+  schedule?: { cron: string; timezone?: string } | null;
+  /** Next scheduled run times (RFC 3339, UTC). */
+  next_runs?: string[];
+  webhook?: { enabled: boolean; signature: "none" | "hmac-sha256"; url_prefix: string };
+  concurrency: "skip" | "allow";
+  max_cost?: string;
+  max_cost_per_day?: string;
+  currency?: string;
+  enabled: boolean;
+  status: "active" | "paused" | "inactive";
+  paused_reason?: string;
+  paused_at?: string;
+  paused_by?: "owner" | "system" | "admin";
+  /** Why it does not run now (feature off, account suspended). */
+  inactive_reason?: string;
+  consecutive_failures: number;
+  last_run?: TriggerRunInfo;
+  created_at: string;
+  updated_at: string;
+  /** Only right after create / rotateSecret. */
+  webhook_url?: string;
+  /** Only right after create / rotateSecret (signature hmac-sha256). */
+  signing_secret?: string;
+}
+
 /** One copy of a clone that could not be created. */
 export interface CloneError {
   /** Position of the copy, 0 … count-1. */

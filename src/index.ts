@@ -50,6 +50,7 @@ export {
 } from "./jobs.js";
 export { Snapshot, Snapshots } from "./snapshots.js";
 export { App, Apps, type AppPublishParams } from "./apps.js";
+export { Trigger, Triggers, signWebhook, type TriggerCreateParams, type TriggerUpdateParams } from "./triggers.js";
 export { Templates, BudgetResource, Compute, Webhooks, verifyWebhook } from "./account.js";
 export { Page } from "./pagination.js";
 export { SSEParser, readNDJSON, readSSE, type SSEEvent, type SSEParserOptions, type NDJSONOptions } from "./streams.js";
