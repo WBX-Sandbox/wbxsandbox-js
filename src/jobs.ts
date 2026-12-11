@@ -55,6 +55,8 @@ export interface JobCreateParams {
   cwd?: string;
   /** Environment variables. Values are never stored with the job record or returned. */
   env?: Record<string, string>;
+  /** Names of your account's secrets – each becomes `$NAME` in the job and is hidden in its log. */
+  secrets?: string[];
   /** Glob patterns (relative to `cwd`) of result files to keep. */
   artifacts?: string[];
   /** Keep everything under `output/` (when no patterns are given). */
@@ -126,6 +128,7 @@ export function jobBody(p: JobCreateParams & { dependsOn?: number[] }): Record<s
     timeout_s: p.timeoutSeconds,
     cwd: p.cwd,
     env: p.env,
+    secrets: p.secrets,
     artifacts: p.artifacts,
     save_artifacts: p.saveArtifacts || undefined,
     required_artifacts: p.requiredArtifacts,

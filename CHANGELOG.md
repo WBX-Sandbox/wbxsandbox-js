@@ -4,6 +4,16 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses
 [semantic versioning](https://semver.org) (while 0.x, minor releases may break compatibility).
 
+## [0.5.0] – 2026-12-10
+
+### Added
+
+- **Secrets:** `wbx.sandboxes.create({ secrets: ["GITHUB_TOKEN"] })`, `wbx.jobs.create({ ..., secrets })`,
+  jobs of a batch and the job of a trigger pass secrets saved in the portal by name. Each becomes the
+  environment variable `$NAME`; its value is replaced by `[secret NAME]` in output you read back.
+  `wbx.secrets.list()` returns the names (never the values) and whether your API key may use each one.
+  Feature `secrets` (beta). New type `SecretInfo`.
+
 ## [0.4.0] – 2026-11-29
 
 ### Added

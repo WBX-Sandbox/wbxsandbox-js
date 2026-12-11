@@ -3,7 +3,7 @@
  * @module
  */
 
-import { BudgetResource, Compute, Templates, Webhooks } from "./account.js";
+import { BudgetResource, Compute, Secrets, Templates, Webhooks } from "./account.js";
 import { INSPECT, Transport, type Query, type RequestOptions } from "./http.js";
 import { Batches, Jobs } from "./jobs.js";
 import { Sandboxes } from "./sandbox.js";
@@ -95,6 +95,8 @@ export class WBX {
   readonly compute: Compute;
   /** Webhook secret. */
   readonly webhooks: Webhooks;
+  /** Names of your account's secrets. */
+  readonly secrets: Secrets;
   /** The HTTP transport (for advanced use). */
   readonly transport: Transport;
 
@@ -123,6 +125,7 @@ export class WBX {
     this.budget = new BudgetResource(this.transport);
     this.compute = new Compute(this.transport);
     this.webhooks = new Webhooks(this.transport);
+    this.secrets = new Secrets(this.transport);
   }
 
   /** A description without the API key – safe to log. */

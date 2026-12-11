@@ -87,6 +87,12 @@ export interface SandboxCreateParams {
   metadata?: Record<string, string>;
   /** Environment variables for every command in the sandbox. */
   env?: Record<string, string>;
+  /**
+   * Names of your account's secrets (saved in the portal, see `wbx.secrets.list()`), e.g.
+   * `["GITHUB_TOKEN"]`. Each becomes the environment variable `$NAME`; its value is replaced by
+   * `[secret NAME]` in command output, files and logs you read back. Feature `secrets`.
+   */
+  secrets?: string[];
   /** vCPUs – only for templates without a fixed size. */
   vcpu?: number;
   /** Memory in MB – only for templates without a fixed size. */
@@ -144,6 +150,7 @@ function createBody(params: Omit<SandboxCreateParams, "template" | "fromSnapshot
     keep_days: params.keepDays,
     metadata: params.metadata,
     env: params.env,
+    secrets: params.secrets,
     vcpu: params.vcpu,
     mem_mb: params.memMb,
     compute_class: params.computeClass,

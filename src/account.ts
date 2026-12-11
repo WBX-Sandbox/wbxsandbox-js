@@ -4,7 +4,7 @@
  */
 
 import type { RequestOptions, Transport } from "./http.js";
-import type { Budget, ComputePreferences, Template } from "./types.js";
+import type { Budget, ComputePreferences, SecretInfo, Template } from "./types.js";
 import { compact, utf8 } from "./util.js";
 
 /** `wbx.templates` */
@@ -15,6 +15,21 @@ export class Templates {
   /** Templates you can create sandboxes from (name, default size, …). */
   async list(options?: RequestOptions): Promise<Template[]> {
     return (await this.t.json<Template[]>({ method: "GET", path: "/v1/templates", options })).data ?? [];
+  }
+}
+
+/**
+ * `wbx.secrets` – names of your account's secrets (never their values). Secrets are added,
+ * changed and deleted only in the portal; pass their names as `secrets` when you create a
+ * sandbox, job or trigger.
+ */
+export class Secrets {
+  /** Not meant to be called directly – use the {@link WBX} client. */
+  constructor(private readonly t: Transport) {}
+
+  /** Your secrets: name, description, whether this API key may use it (`allowed`), last use. */
+  async list(options?: RequestOptions): Promise<SecretInfo[]> {
+    return (await this.t.json<{ secrets?: SecretInfo[] }>({ method: "GET", path: "/v1/secrets", options })).data.secrets ?? [];
   }
 }
 

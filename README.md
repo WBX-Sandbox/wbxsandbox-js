@@ -51,6 +51,7 @@ and an API key that never shows up in logs.
 - [Quick start](#quick-start)
 - [Authentication and configuration](#authentication-and-configuration)
 - [Sandboxes](#sandboxes)
+- [Secrets](#secrets)
 - [Snapshots and clones](#snapshots-and-clones)
 - [Published apps](#published-apps) (feature `apps`)
 - [Commands and code](#commands-and-code)
@@ -159,6 +160,22 @@ const all = await wbx.sandboxes.list();
 Records returned by the API keep the API's own field names (`created_at`, `exit_code`, …), so
 the [REST documentation](https://sandbox.wbx.cz/docs/api) applies to them unchanged. Options
 you pass to the SDK are camelCase.
+
+## Secrets
+
+Save an API token once in the portal (*Secrets*) and pass it by name – the value goes straight
+into the sandbox as `$NAME` and is replaced by `[secret NAME]` in output, files and logs you read
+back. Feature `secrets` (beta, see `wbx.features()`).
+
+```ts
+console.log((await wbx.secrets.list()).map((s) => s.name)); // names only, never values
+const sb = await wbx.sandboxes.create({ secrets: ["GITHUB_TOKEN"] });
+await sb.commands.run('git clone "https://x-access-token:$GITHUB_TOKEN@github.com/acme/app.git"');
+await wbx.jobs.create({ command: "python report.py", secrets: ["OPENAI_API_KEY"] }); // also batches and triggers
+```
+
+Only API keys allowed to use all secrets of a sandbox can run commands or read files in it.
+Retrying a job asks for its secrets again. Details: https://sandbox.wbx.cz/docs/sandboxes/secrets
 
 ## Snapshots and clones
 

@@ -225,6 +225,19 @@ export interface PortURL {
 }
 
 /** A template (`GET /v1/templates`). */
+/** One of your account's secrets, as `wbx.secrets.list()` returns it (never the value). */
+export interface SecretInfo {
+  name: string;
+  description?: string;
+  /** Whether the API key you call with may use it. */
+  allowed?: boolean;
+  /** How the sandbox sees it, e.g. `$GITHUB_TOKEN`. */
+  env: string;
+  created_at: string;
+  updated_at: string;
+  last_used_at?: string;
+}
+
 export interface Template {
   name: string;
   vcpu: number;
@@ -438,6 +451,8 @@ export interface ComputerActionsResult {
 export interface Features {
   metrics_history?: boolean;
   desktop?: boolean;
+  /** Secrets saved in the portal, passed by name (`secrets` on create, jobs and triggers). */
+  secrets?: boolean;
   [name: string]: boolean | undefined;
 }
 
